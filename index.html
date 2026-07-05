@@ -1,0 +1,297 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Link Solutions - Enterprise Infrastructure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-image: linear-gradient(rgba(43, 27, 23, 0.93), rgba(28, 17, 14, 0.95)), url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #1c110e;
+        }
+        .page { display: none; }
+        .page.active { display: flex; }
+
+        /* --- FRONT-FACING CCTV CAMERA --- */
+        .camera-housing {
+            width: 95px;
+            height: 95px;
+            background: radial-gradient(circle, #5c3a21 40%, #2b1b17 90%);
+            border: 4px solid #784f31;
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(28, 17, 14, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .camera-lens {
+            width: 44px;
+            height: 44px;
+            background: radial-gradient(circle, #0c0706 30%, #1c110e 80%);
+            border: 3px solid #d97706;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .camera-lens::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 12px;
+            height: 12px;
+            background: rgba(255,255,255,0.35);
+            border-radius: 50%;
+        }
+        .ir-led {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #5c3a21;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        .ir-1 { top: 8px; left: 44px; }
+        .ir-2 { bottom: 8px; left: 44px; }
+        .ir-3 { top: 44px; left: 8px; }
+        .ir-4 { top: 44px; left: 80px; }
+
+        /* --- LASER BEAM SCANNER EFFECT --- */
+        .front-beam {
+            position: absolute;
+            top: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 380px;
+            height: 45px;
+            background: radial-gradient(ellipse at top, rgba(217, 119, 6, 0.4) 0%, rgba(217, 119, 6, 0) 70%);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s ease;
+            z-index: 1;
+        }
+
+        /* --- INTERACTION ACTIVE STATES --- */
+        .sys-active .ir-led {
+            background: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+        }
+        .sys-active .camera-lens {
+            border-color: #ef4444;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+        .sys-active .front-beam {
+            opacity: 1;
+            height: 430px;
+            background: radial-gradient(ellipse at top, rgba(217, 119, 6, 0.35) 10%, rgba(217, 119, 6, 0) 80%);
+            clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+        }
+        
+        .hybrid-offwhite-card {
+            background-color: rgba(250, 249, 246, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 219, 207, 0.8);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+            opacity: 0.35;
+            transition: all 0.4s ease;
+        }
+        .sys-active .hybrid-offwhite-card {
+            opacity: 1;
+            border-color: #d97706;
+            box-shadow: 0 0 35px rgba(217, 119, 6, 0.25);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start min-h-screen overflow-x-hidden">
+
+    <div id="pageLogin" class="page active flex-col items-center justify-start min-h-screen w-full pt-16 px-6">
+        <div id="cameraSystem" class="relative w-full text-center mb-10 cursor-pointer select-none" onclick="toggleSystem()">
+            <div class="camera-housing">
+                <div class="ir-led ir-1"></div> <div class="ir-led ir-2"></div>
+                <div class="ir-led ir-3"></div> <div class="ir-led ir-4"></div>
+                <div class="camera-lens">
+                    <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
+                </div>
+            </div>
+            <div class="front-beam"></div>
+        </div>
+
+        <div class="w-full max-w-sm z-10">
+            <div class="hybrid-offwhite-card p-6 rounded-2xl">
+                <div class="text-center mb-5">
+                    <span class="text-xs uppercase tracking-widest font-bold text-amber-800">System Gateway</span>
+                    <h2 class="text-xl font-bold text-stone-900 mt-0.5">Tech Link Solutions</h2>
+                </div>
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Email Address</label>
+                        <input type="email" required placeholder="name@techlink.com" class="w-full bg-white border border-stone-200 text-stone-900 px-4 py-3 rounded-xl focus:outline-none focus:border-amber-600 text-sm transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Access Authorization Key</label>
+                        <input type="password" required placeholder="••••••••" onfocus="activateSystem()" class="w-full bg-white border border-stone-200 text-stone-900 px-4 py-3 rounded-xl focus:outline-none focus:border-amber-600 text-sm transition-all">
+                    </div>
+                    <button type="submit" class="w-full bg-amber-900 hover:bg-amber-800 text-white font-bold py-3.5 rounded-xl text-sm transition-all shadow-md uppercase tracking-wide">
+                        Authenticate Terminal
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="pageDashboard" class="page flex-col items-center justify-start min-h-screen py-8 px-6 w-full max-w-4xl mx-auto">
+        <header class="w-full flex justify-between items-center border-b border-stone-700/60 pb-5 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-amber-50">Tech Link Solutions</h1>
+                <p class="text-xs text-amber-400 font-bold tracking-wider uppercase">Infrastructure Engineering Matrix</p>
+            </div>
+            <button onclick="logout()" class="text-xs bg-amber-800/90 hover:bg-amber-700 text-white font-semibold px-4 py-2 rounded-xl transition-all shadow-md">Disconnect</button>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full mb-12">
+            <div onclick="openAppointment('CCTV Surveillance Matrix', 'CCTV System Video Network Setup', '923422921553')" class="group bg-stone-50/95 border border-stone-200 hover:border-amber-500 p-6 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-amber-100/80 border border-amber-200 text-amber-800 text-lg flex items-center justify-center rounded-xl mb-4 transition-all group-hover:bg-amber-600 group-hover:text-white">
+                        <i class="fa-solid fa-video"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 group-hover:text-amber-800 transition-colors">CCTV Installations</h3>
+                    <p class="text-stone-600 text-sm mt-2 leading-relaxed">High-definition optical arrays, dynamic Network Video Recorders (NVR), digital matrix live-feeds, and localized AI-powered analytics integration.</p>
+                </div>
+                <span class="inline-block text-xs font-bold text-amber-800 mt-4 group-hover:underline">Schedule Engineering Survey →</span>
+            </div>
+
+            <div onclick="openAppointment('Video/Audio Intercom Link', 'Smart Door Intercom Communications Array', '923232103476')" class="group bg-stone-50/95 border border-stone-200 hover:border-amber-500 p-6 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-orange-100/80 border border-orange-200 text-orange-800 text-lg flex items-center justify-center rounded-xl mb-4 transition-all group-hover:bg-orange-600 group-hover:text-white">
+                        <i class="fa-solid fa-door-open"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 group-hover:text-amber-800 transition-colors">Video/Audio Intercom</h3>
+                    <p class="text-stone-600 text-sm mt-2 leading-relaxed">Multi-point intelligent entry configurations, isolated residential video node stations, remote digital logic deadbolts, and IP paging integrations.</p>
+                </div>
+                <span class="inline-block text-xs font-bold text-orange-800 mt-4 group-hover:underline">Schedule Engineering Survey →</span>
+            </div>
+
+            <div onclick="openAppointment('Structural Signal Amplification', 'Industrial Grade Network Signal Booster Array', '923422921553')" class="group bg-stone-50/95 border border-stone-200 hover:border-amber-500 p-6 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-amber-50/90 border border-stone-200 text-stone-700 text-lg flex items-center justify-center rounded-xl mb-4 transition-all group-hover:bg-amber-800 group-hover:text-white">
+                        <i class="fa-solid fa-tower-cell"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 group-hover:text-amber-800 transition-colors">Signal Boosters</h3>
+                    <p class="text-stone-600 text-sm mt-2 leading-relaxed">Commercial cellular bi-directional amplification systems (BDA), comprehensive inside signal coverage distribution, and interior structural isolation repairs.</p>
+                </div>
+                <span class="inline-block text-xs font-bold text-stone-700 mt-4 group-hover:underline">Schedule Engineering Survey →</span>
+            </div>
+
+            <div onclick="openAppointment('Deco Mesh Wireless Topology', 'Synchronized High-Throughput Wireless Routing', '923232103476')" class="group bg-stone-50/95 border border-stone-200 hover:border-amber-500 p-6 rounded-2xl cursor-pointer transition-all hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 bg-amber-100/50 border border-amber-200 text-amber-900 text-lg flex items-center justify-center rounded-xl mb-4 transition-all group-hover:bg-amber-900 group-hover:text-white">
+                        <i class="fa-solid fa-wifi"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-stone-900 group-hover:text-amber-900 transition-colors">Mesh & Wireless Systems</h3>
+                    <p class="text-stone-600 text-sm mt-2 leading-relaxed">Multi-unit synchronized intelligent mesh architectures, robust corporate internal security edge routers, load balancing, and structured backend backhauls.</p>
+                </div>
+                <span class="inline-block text-xs font-bold text-amber-950 mt-4 group-hover:underline">Schedule Engineering Survey →</span>
+            </div>
+        </div>
+
+        <footer class="w-full border-t border-stone-700/60 pt-6 pb-4 mt-auto text-center md:text-left text-amber-100/90 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+                <p class="font-bold text-sm">© Tech Link Solutions. All Rights Reserved.</p>
+                <p class="text-xs text-amber-400 font-medium">Global Enterprise Networking & Surveillance Architectures</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-4 text-xs font-semibold">
+                <a href="https://wa.me/923422921553?text=Hi%20Tech%20Link%20Solutions,%20I%20need%20expert%20assistance%20regarding%20infrastructure%20setup." target="_blank" class="flex items-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white px-3 py-1.5 rounded-lg border border-emerald-600/30 transition-all">
+                    <i class="fa-brands fa-whatsapp text-sm text-emerald-400 group-hover:text-white"></i> +92 342 2921553
+                </a>
+                <a href="https://wa.me/923232103476?text=Hi%20Tech%20Link%20Solutions,%20I%20want%20to%20consult%20about%20your%20network/intercom%20solutions." target="_blank" class="flex items-center gap-1.5 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white px-3 py-1.5 rounded-lg border border-emerald-600/30 transition-all">
+                    <i class="fa-brands fa-whatsapp text-sm text-emerald-400"></i> +92 323 2103476
+                </a>
+            </div>
+        </footer>
+    </div>
+
+
+    <div id="pageAppointment" class="page flex-col items-center justify-center min-h-screen px-6 text-center w-full">
+        <div class="bg-stone-50/95 backdrop-blur border border-stone-200 p-8 rounded-3xl max-w-md shadow-2xl relative text-left">
+            <button onclick="navigateTo('pageDashboard')" class="absolute top-5 left-5 text-stone-400 hover:text-stone-900 text-sm font-semibold">← Back</button>
+            
+            <div class="w-16 h-16 bg-amber-100 text-amber-800 text-2xl font-bold flex items-center justify-center rounded-2xl mx-auto mb-5 mt-4">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <h2 id="appointmentTitle" class="text-2xl font-bold text-stone-900 tracking-wide text-center">Book Installation</h2>
+            <p class="text-stone-600 text-sm mt-3 leading-relaxed text-center">
+                Tech Link Solutions ke system specialists ke sath structural blueprint validation ya free optimization site survey ki appointment book karein.
+            </p>
+            
+            <div class="bg-white border border-stone-200 p-4 rounded-xl my-6 text-xs text-stone-600 space-y-2.5 font-medium">
+                <p class="flex items-center text-amber-700">✓ <span class="text-stone-600 ml-2">Complimentary Structural Site Assessment</span></p>
+                <p class="flex items-center text-amber-700">✓ <span class="text-stone-600 ml-2">Hardware Density Optimization Map</span></p>
+                <p class="flex items-center text-amber-700">✓ <span class="text-slate-600 ml-2">Dedicated Enterprise Support Pipeline</span></p>
+            </div>
+
+            <a id="whatsappDynamicButton" href="#" target="_blank" 
+               class="flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-500 text-white text-center font-bold py-4 rounded-xl shadow-lg uppercase tracking-wider text-sm transition-all">
+                <i class="fa-brands fa-whatsapp text-lg"></i> Dispatch via WhatsApp
+            </a>
+        </div>
+    </div>
+
+
+    <script>
+        const systemBody = document.body;
+
+        function toggleSystem() {
+            systemBody.classList.toggle('sys-active');
+        }
+
+        function activateSystem() {
+            if (!systemBody.classList.contains('sys-active')) {
+                systemBody.classList.add('sys-active');
+            }
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            navigateTo('pageDashboard');
+        }
+
+        function logout() {
+            systemBody.classList.remove('sys-active');
+            navigateTo('pageLogin');
+        }
+
+        // Dynamic System Configurator for each clicked Engineering service
+        function openAppointment(serviceName, fullDetail, allocatedContact) {
+            document.getElementById('appointmentTitle').innerText = "Book " + serviceName;
+            
+            // Compiles professional message text mapping dynamically
+            const parsedMessage = encodeURIComponent("Hi Tech Link Solutions, I want to book an engineering survey appointment for structural installation of: " + fullDetail + ".");
+            const waRedirectUrl = "https://wa.me/" + allocatedContact + "?text=" + parsedMessage;
+            
+            document.getElementById('whatsappDynamicButton').setAttribute('href', waRedirectUrl);
+            navigateTo('pageAppointment');
+        }
+    </script>
+</body>
+</html>
+
